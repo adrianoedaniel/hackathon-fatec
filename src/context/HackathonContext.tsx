@@ -35,6 +35,7 @@ import {
 } from '../data/defaults';
 import {
   clearSavedFirebaseConfig,
+  ingestFirebaseConfigFromUrl,
   initializeFirebaseConnection,
   saveFirebaseConfig,
   teardownFirebaseConnection,
@@ -302,7 +303,14 @@ export const HackathonProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     void bootStorage();
+    const handleHashChange = () => {
+      if (ingestFirebaseConfigFromUrl()) {
+        void bootStorage();
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
     return () => {
+      window.removeEventListener('hashchange', handleHashChange);
       cleanupListeners();
     };
   }, [bootStorage, cleanupListeners]);

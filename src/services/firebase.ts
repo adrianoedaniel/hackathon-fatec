@@ -37,7 +37,7 @@ export function getEnvFirebaseConfig(): FirebaseConfig | null {
 }
 
 /**
- * Verifica se há configuração do Firebase codificada na URL (?fb=<base64>)
+ * Verifica se há configuração do Firebase codificada na URL (?fb=<base64url>)
  * e, se válida, salva automaticamente no localStorage do navegador.
  */
 export function ingestFirebaseConfigFromUrl(): boolean {
@@ -53,7 +53,16 @@ export function ingestFirebaseConfigFromUrl(): boolean {
 
     if (!encoded) return false;
 
-    const decodedStr = decodeURIComponent(atob(encoded));
+    // Restaura Base64 URL-safe (e corrige '+' convertido em espaço por URLSearchParams)
+    const normalized = encoded
+      .trim()
+      .replace(/ /g, '+')
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+    const pad = normalized.length % 4;
+    const padded = pad ? normalized + '='.repeat(4 - pad) : normalized;
+
+    const decodedStr = decodeURIComponent(atob(padded));
     const parsed = JSON.parse(decodedStr) as Partial<FirebaseConfig>;
     if (isValidFirebaseConfig(parsed)) {
       localStorage.setItem(LS_FIREBASE_CONFIG_KEY, JSON.stringify(parsed));
@@ -142,9 +151,12 @@ export function clearSavedFirebaseConfig(): void {
 
 export function buildShareableFirebaseUrl(config: FirebaseConfig): string {
   const json = JSON.stringify(config);
-  const encoded = btoa(encodeURIComponent(json));
+  const base64Url = btoa(encodeURIComponent(json))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
-  return `${baseUrl}#/?fb=${encoded}`;
+  return `${baseUrl}#/?fb=${base64Url}`;
 }
 
 export async function initializeFirebaseConnection(): Promise<{
