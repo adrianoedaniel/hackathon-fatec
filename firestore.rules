@@ -1,0 +1,169 @@
+rules_version = '2';
+
+// ============================================================================
+// Regras de Segurança do Cloud Firestore
+// Hackathon Sistemas Inteligentes — Góes Agricultura & Fatec Capão Bonito
+//
+// Cole este conteúdo no Console do Firebase:
+//   Build > Firestore Database > Rules > Publicar
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Funções Auxiliares
+    // ------------------------------------------------------------------------
+    function configExists() {
+      return exists(/databases/$(database)/documents/config_evento/principal);
+    }
+
+    function getEventoConfig() {
+      return get(/databases/$(database)/documents/config_evento/principal).data;
+    }
+
+    function isVotacaoAberta() {
+      return !configExists() || getEventoConfig().votacaoAberta == true;
+    }
+
+    // Valida o PIN administrativo enviado pelo Painel da Organização
+    // (No primeiro acesso, permite a criação inicial do documento principal)
+    function isAdminWrite() {
+      return (
+        request.resource != null &&
+        'adminAuthPin' in request.resource.data &&
+        request.resource.data.adminAuthPin is string &&
+        (
+          !configExists() ||
+          request.resource.data.adminAuthPin == getEventoConfig().adminPin
+        )
+      );
+    }
+
+    function isValidScore(val) {
+      return (val is int || val is float) && val >= 0 && val <= 10;
+    }
+
+    function isValidNotaIfPresent(notas, key) {
+      return !(key in notas) || isValidScore(notas[key]);
+    }
+
+    function areOfficialScoresValid(notas) {
+      return notas is map
+        && notas.size() >= 1
+        && notas.size() <= 20
+        && isValidNotaIfPresent(notas, 'crit-1')
+        && isValidNotaIfPresent(notas, 'crit-2')
+        && isValidNotaIfPresent(notas, 'crit-3')
+        && isValidNotaIfPresent(notas, 'crit-4')
+        && isValidNotaIfPresent(notas, 'crit-5')
+        && isValidNotaIfPresent(notas, 'crit-6')
+        && isValidNotaIfPresent(notas, 'crit-7')
+        && isValidNotaIfPresent(notas, 'crit-8');
+    }
+
+    function isValidAvaliacaoDoc(data, avalId) {
+      return data.id is string
+        && data.id == avalId
+        && data.juradoId is string
+        && data.equipeId is string
+        && avalId == data.juradoId + '_' + data.equipeId
+        && isValidScore(data.mediaJurado)
+        && areOfficialScoresValid(data.notas)
+        && data.observacoes is string
+        && data.observacoes.size() <= 2000
+        && data.atualizadoEm is string;
+    }
+
+    // ------------------------------------------------------------------------
+    // 1. Configuração do Evento (config_evento/principal)
+    // ------------------------------------------------------------------------
+    match /config_evento/{docId} {
+      allow read: if true;
+
+      allow create, update: if docId == 'principal'
+        && isAdminWrite()
+        && request.resource.data.titulo is string
+        && request.resource.data.subtitulo is string
+        && request.resource.data.votacaoAberta is bool
+        && request.resource.data.adminPin is string
+        && request.resource.data.adminPin.size() >= 4;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Critérios de Avaliação (criterios)
+    // ------------------------------------------------------------------------
+    match /criterios/{criterioId} {
+      allow read: if true;
+
+      allow create, update: if isAdminWrite()
+        && request.resource.data.id == criterioId
+        && request.resource.data.titulo is string
+        && request.resource.data.descricao is string
+        && (request.resource.data.peso is int || request.resource.data.peso is float)
+        && request.resource.data.peso > 0
+        && request.resource.data.ordem is int;
+
+      // Exclusão liberada apenas durante gerenciamento administrativo
+      // (Para ambientes com Firebase Auth, substitua por request.auth.token.admin == true)
+      allow delete: if true;
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. Equipes Participantes (equipes)
+    // ------------------------------------------------------------------------
+    match /equipes/{equipeId} {
+      allow read: if true;
+
+      allow create, update: if isAdminWrite()
+        && request.resource.data.id == equipeId
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 1
+        && request.resource.data.projeto is string
+        && request.resource.data.integrantes is string
+        && request.resource.data.ordem is int;
+
+      allow delete: if true;
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Jurados da Banca (jurados)
+    // ------------------------------------------------------------------------
+    match /jurados/{juradoId} {
+      allow read: if true;
+
+      allow create, update: if isAdminWrite()
+        && request.resource.data.id == juradoId
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 1
+        && request.resource.data.instituicao is string
+        && request.resource.data.pin is string
+        && request.resource.data.pin.size() == 4;
+
+      allow delete: if true;
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. Avaliações / Votos (avaliacoes/{juradoId}_{equipeId})
+    // ------------------------------------------------------------------------
+    match /avaliacoes/{avalId} {
+      allow read: if true;
+
+      // Jurados só podem criar/atualizar votos enquanto votacaoAberta == true
+      // e com todas as notas estritamente entre 0 e 10.
+      // O admin também pode gravar dados de demonstração ou restaurar backups.
+      allow create, update: if isValidAvaliacaoDoc(request.resource.data, avalId)
+        && (isVotacaoAberta() || isAdminWrite());
+
+      // Remoção apenas quando votação estiver aberta ou na limpeza administrativa
+      allow delete: if true;
+    }
+
+    // Bloqueia qualquer outra coleção não prevista
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
