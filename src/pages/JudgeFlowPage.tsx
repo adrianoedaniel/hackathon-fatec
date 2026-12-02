@@ -316,7 +316,7 @@ export const JudgeFlowPage: React.FC = () => {
     const isLocked = !config.votacaoAberta;
 
     return (
-      <div className="flex min-h-screen flex-col pb-32">
+      <div className="flex min-h-screen flex-col pb-44 sm:pb-32">
         <InstitutionalHeader
           compact
           rightSlot={
@@ -485,18 +485,18 @@ export const JudgeFlowPage: React.FC = () => {
           </div>
         </main>
 
-        {/* Barra Fixa Inferior: Média Parcial + Botão Enviar */}
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-slate-950/95 px-4 py-3.5 backdrop-blur-lg">
-          <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
-            <div>
+        {/* Barra Fixa Inferior: Média Parcial + Botão Enviar (com margem inferior no mobile para não sobrepor badges flutuantes) */}
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-slate-950/95 px-4 pt-3.5 pb-14 backdrop-blur-lg sm:py-3.5">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 sm:gap-4">
+            <div className="shrink-0">
               <div className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
                 Sua Média Parcial
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-mono text-3xl font-extrabold text-emerald-400">
+              <div className="flex items-baseline gap-1 whitespace-nowrap">
+                <span className="font-mono text-2xl font-extrabold text-emerald-400 sm:text-3xl">
                   {formatScore(mediaParcial)}
                 </span>
-                <span className="font-mono text-xs text-slate-500">/ 10.00</span>
+                <span className="font-mono text-xs text-slate-500">/ 10</span>
               </div>
             </div>
 
@@ -504,19 +504,24 @@ export const JudgeFlowPage: React.FC = () => {
               type="button"
               disabled={isLocked || isSaving}
               onClick={handleConfirmVote}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-glow transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:px-7"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-glow transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:px-7"
             >
               {isLocked ? (
                 <>
-                  <Lock className="h-4 w-4" />
-                  Votação Encerrada
+                  <Lock className="h-4 w-4 shrink-0" />
+                  Encerrada
                 </>
               ) : isSaving ? (
                 'Enviando...'
               ) : (
                 <>
-                  <Send className="h-4 w-4" />
-                  {isEditing ? 'Atualizar Nota' : 'Confirmar e Enviar Nota'}
+                  <Send className="h-4 w-4 shrink-0" />
+                  <span className="sm:hidden">
+                    {isEditing ? 'Atualizar Nota' : 'Enviar Nota'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {isEditing ? 'Atualizar Nota' : 'Confirmar e Enviar Nota'}
+                  </span>
                 </>
               )}
             </button>
