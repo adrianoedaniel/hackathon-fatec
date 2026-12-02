@@ -1,6 +1,8 @@
 # Hackathon Sistemas Inteligentes — Sistema Oficial de Avaliação e Votação
 
-Sistema web SPA (**React + TypeScript + Vite + Tailwind CSS**) desenvolvido para a banca de jurados do evento **"Hackathon Sistemas Inteligentes com a Góes Agricultura" (Fatec Capão Bonito)**, pronto para publicação gratuita no **GitHub Pages** com sincronização em tempo real via **Firebase Firestore** (e fallback automático offline via `localStorage`).
+Sistema web SPA (**React + TypeScript + Vite + Tailwind CSS**) desenvolvido para a banca de jurados do evento **"Hackathon Sistemas Inteligentes com a Góes Agricultura" (Fatec Capão Bonito)**, pronto para publicação gratuita na **Netlify** ou **GitHub Pages** com sincronização em tempo real via **Firebase Firestore** (e fallback automático offline via `localStorage`).
+
+> 📘 **Documentação Técnica Completa (Arquitetura, Diagramas Mermaid, Stack e Modelo de Dados):** consulte [`docs/ARQUITETURA_E_SISTEMA.md`](./docs/ARQUITETURA_E_SISTEMA.md).
 
 ---
 
