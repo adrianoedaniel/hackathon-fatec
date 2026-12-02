@@ -81,6 +81,74 @@ input[type='range'].agro-slider:disabled {
   background: #475569;
 }
 
+/* Animações do Placar Telão e Celebração da Equipe Vencedora */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes float-trophy {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.06);
+  }
+}
+
+@keyframes winner-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 30px -4px rgba(251, 191, 36, 0.45), 0 0 60px -12px rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 52px 2px rgba(251, 191, 36, 0.75), 0 0 90px -6px rgba(16, 185, 129, 0.55);
+  }
+}
+
+@keyframes winner-pop {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-confetti {
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.animate-float-trophy {
+  animation: float-trophy 2.8s ease-in-out infinite;
+}
+
+.animate-winner-glow {
+  animation: winner-glow 2.4s ease-in-out infinite;
+}
+
+.animate-winner-pop {
+  animation: winner-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Estilos de Impressão — Ata Oficial (PDF) */
 @media print {
   @page {

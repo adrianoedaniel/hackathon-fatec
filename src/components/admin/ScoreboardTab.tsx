@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Award,
   Download,
+  ExternalLink,
   Eye,
   Medal,
   Printer,
@@ -67,6 +68,16 @@ export const ScoreboardTab: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="#/placar"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-glow transition hover:brightness-110"
+          >
+            <ExternalLink className="h-4 w-4" />
+            Abrir Placar no Telão
+          </a>
+
           <button
             type="button"
             disabled={ranking.length === 0}
